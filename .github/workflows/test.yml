@@ -20,7 +20,16 @@ jobs:
       - name: Install Foundry
         uses: foundry-rs/foundry-toolchain@908c540300062bd5a7e473851cdb4282204cee09 # v1.9.1
         with:
-          version: nightly
+          # A release, not `nightly`: a nightly can break the build overnight.
+          # `cache` (on by default) keeps ~/.foundry/cache (RPC and Etherscan
+          # data), not the forge binary, which is still downloaded each run.
+          version: v1.11.0
+
+      # dependencies/ is gitignored: install the packages foundry.toml names,
+      # each verified against its soldeer.lock checksum. Needs api.soldeer.xyz
+      # and its storage to be up.
+      - name: Install dependencies
+        run: forge soldeer install
 
       - name: Run Forge build
         run: |
